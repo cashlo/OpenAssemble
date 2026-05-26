@@ -1,0 +1,160 @@
+{
+  "standard": "OpenAssemble",
+  "version": "1.0.0",
+  "units": "mm",
+  "metadata": {
+    "title": "OpenAssemble Robotic Gripper",
+    "description": "2-finger gripper assembly for robotic pick-and-place demo.",
+    "author": "OpenAssemble Team",
+    "organization": "OpenAssemble",
+    "createdAt": "2026-05-26T00:00:00Z"
+  },
+  "frames": [
+    {
+      "id": "world",
+      "transform": [0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": "fixture_1",
+      "parent": "world",
+      "transform": [120, 40, 0, 0, 0, 0]
+    }
+  ],
+  "parts": [
+    {
+      "id": "base_plate",
+      "name": "Base Plate",
+      "quantity": 1,
+      "material": "PLA",
+      "color": "black",
+      "mesh": {
+        "uri": "meshes/base_plate.stl",
+        "format": "stl"
+      },
+      "source": {
+        "type": "printed"
+      }
+    },
+    {
+      "id": "left_finger",
+      "name": "Left Finger",
+      "quantity": 1,
+      "material": "PLA",
+      "color": "gray",
+      "mesh": {
+        "uri": "meshes/left_finger.stl",
+        "format": "stl"
+      },
+      "source": {
+        "type": "printed"
+      }
+    },
+    {
+      "id": "right_finger",
+      "name": "Right Finger",
+      "quantity": 1,
+      "material": "PLA",
+      "color": "gray",
+      "mesh": {
+        "uri": "meshes/right_finger.stl",
+        "format": "stl"
+      },
+      "source": {
+        "type": "printed"
+      }
+    },
+    {
+      "id": "m3x12_bolt",
+      "name": "M3x12 Bolt",
+      "quantity": 4,
+      "material": "steel",
+      "mesh": {
+        "uri": "meshes/m3x12_bolt.stl",
+        "format": "stl"
+      },
+      "source": {
+        "type": "purchased",
+        "vendor": "Generic",
+        "sku": "M3-12"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "id": "hex_2_5",
+      "name": "2.5 mm Hex Driver"
+    },
+    {
+      "id": "robot_arm_a",
+      "name": "Robot Arm A"
+    }
+  ],
+  "steps": [
+    {
+      "id": "step_001",
+      "sequence": 1,
+      "title": "Place base plate into fixture",
+      "description": "Robot picks base plate and places it into fixture_1.",
+      "partsUsed": ["base_plate"],
+      "toolsRequired": ["robot_arm_a"],
+      "estimatedTimeSec": 20,
+      "actions": [
+        {
+          "type": "pick",
+          "targetPartId": "base_plate",
+          "targetFrame": "world"
+        },
+        {
+          "type": "place",
+          "targetPartId": "base_plate",
+          "targetFrame": "fixture_1",
+          "pose": {
+            "position": [0, 0, 0],
+            "orientationRPY": [0, 0, 0]
+          }
+        }
+      ],
+      "qualityChecks": [
+        "Base plate fully seated in fixture."
+      ]
+    },
+    {
+      "id": "step_002",
+      "sequence": 2,
+      "title": "Install left and right fingers",
+      "description": "Align both fingers and secure with M3 bolts.",
+      "partsUsed": ["left_finger", "right_finger", "m3x12_bolt"],
+      "toolsRequired": ["robot_arm_a", "hex_2_5"],
+      "estimatedTimeSec": 90,
+      "actions": [
+        {
+          "type": "align",
+          "targetPartId": "left_finger",
+          "targetFrame": "fixture_1"
+        },
+        {
+          "type": "align",
+          "targetPartId": "right_finger",
+          "targetFrame": "fixture_1"
+        },
+        {
+          "type": "fasten",
+          "targetPartId": "m3x12_bolt",
+          "torqueNm": 0.6,
+          "parameters": {
+            "count": "4",
+            "pattern": "cross"
+          }
+        }
+      ],
+      "safety": [
+        "Keep fingers clear of robot movement envelope."
+      ],
+      "qualityChecks": [
+        "Finger motion is smooth with no binding.",
+        "All bolts tightened to target torque."
+      ]
+    }
+  ]
+}
+

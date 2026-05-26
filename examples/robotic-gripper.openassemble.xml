@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenAssemble standard="OpenAssemble" version="1.0.0" units="mm">
+  <metadata
+    title="OpenAssemble Robotic Gripper"
+    description="2-finger gripper assembly for robotic pick-and-place demo."
+    author="OpenAssemble Team"
+    organization="OpenAssemble"
+    createdAt="2026-05-26T00:00:00Z" />
+
+  <frames>
+    <frame id="world" transform="0,0,0,0,0,0" />
+    <frame id="fixture_1" parent="world" transform="120,40,0,0,0,0" />
+  </frames>
+
+  <parts>
+    <part id="base_plate" name="Base Plate" quantity="1" material="PLA" color="black">
+      <mesh uri="meshes/base_plate.stl" format="stl" />
+      <source type="printed" />
+    </part>
+    <part id="left_finger" name="Left Finger" quantity="1" material="PLA" color="gray">
+      <mesh uri="meshes/left_finger.stl" format="stl" />
+      <source type="printed" />
+    </part>
+    <part id="right_finger" name="Right Finger" quantity="1" material="PLA" color="gray">
+      <mesh uri="meshes/right_finger.stl" format="stl" />
+      <source type="printed" />
+    </part>
+    <part id="m3x12_bolt" name="M3x12 Bolt" quantity="4" material="steel">
+      <mesh uri="meshes/m3x12_bolt.stl" format="stl" />
+      <source type="purchased" vendor="Generic" sku="M3-12" />
+    </part>
+  </parts>
+
+  <tools>
+    <tool id="hex_2_5" name="2.5 mm Hex Driver" />
+    <tool id="robot_arm_a" name="Robot Arm A" />
+  </tools>
+
+  <steps>
+    <step
+      id="step_001"
+      sequence="1"
+      title="Place base plate into fixture"
+      description="Robot picks base plate and places it into fixture_1."
+      partsUsed="base_plate"
+      toolsRequired="robot_arm_a"
+      estimatedTimeSec="20">
+      <actions>
+        <action type="pick" targetPartId="base_plate" targetFrame="world" />
+        <action type="place" targetPartId="base_plate" targetFrame="fixture_1" position="0,0,0" orientationRPY="0,0,0" />
+      </actions>
+      <qualityChecks>
+        <item>Base plate fully seated in fixture.</item>
+      </qualityChecks>
+    </step>
+    <step
+      id="step_002"
+      sequence="2"
+      title="Install left and right fingers"
+      description="Align both fingers and secure with M3 bolts."
+      partsUsed="left_finger,right_finger,m3x12_bolt"
+      toolsRequired="robot_arm_a,hex_2_5"
+      estimatedTimeSec="90">
+      <actions>
+        <action type="align" targetPartId="left_finger" targetFrame="fixture_1" />
+        <action type="align" targetPartId="right_finger" targetFrame="fixture_1" />
+        <action type="fasten" targetPartId="m3x12_bolt" torqueNm="0.6">
+          <parameters>
+            <param key="count" value="4" />
+            <param key="pattern" value="cross" />
+          </parameters>
+        </action>
+      </actions>
+      <safety>
+        <item>Keep fingers clear of robot movement envelope.</item>
+      </safety>
+      <qualityChecks>
+        <item>Finger motion is smooth with no binding.</item>
+        <item>All bolts tightened to target torque.</item>
+      </qualityChecks>
+    </step>
+  </steps>
+</OpenAssemble>
+
