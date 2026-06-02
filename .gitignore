@@ -1,2 +1,5 @@
 /.uv-cache
 /output
+/tmp_out_preview
+/tmp_ref
+*.pyc

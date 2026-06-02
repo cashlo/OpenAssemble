@@ -1,0 +1,2 @@
+"""OpenAssemble manual generator package."""
+

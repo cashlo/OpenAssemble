@@ -1,4 +1,5 @@
 reportlab>=4.0.0
 jsonschema>=4.0.0
-matplotlib>=3.8.0
-numpy-stl>=3.1.0
+pyvista>=0.44.0
+trimesh>=4.5.0
+pillow>=10.0.0
