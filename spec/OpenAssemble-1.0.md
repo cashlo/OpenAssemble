@@ -1,100 +1,73 @@
-# OpenAssemble Standard v1.0
+# OpenAssemble PoC Standard v1.0
 
-OpenAssemble is a neutral assembly instruction format for automated systems (3D printers, robot arms, machine vision) and human-facing build manuals.
+OpenAssemble PoC is a minimal JSON format for assembly automation and manual generation.
 
-## Goals
+## Scope
 
-- Describe parts and mesh references (STL/OBJ/3MF).
-- Define ordered assembly steps for robots and humans.
-- Carry machine-friendly motion and process hints.
-- Support deterministic manual generation for web and PDF.
+- JSON only
+- Mesh-based parts (for example STL paths)
+- Ordered assembly steps
+- Action list per step
 
-## Package Identity
+## Required Top-Level Fields
 
-- `standard`: Always `OpenAssemble`.
-- `version`: Semantic version for the format. Current: `1.0.0`.
-- `units`: Base unit set, typically `mm`.
-- `metadata`: Product and authoring info.
+- `standard`: must be `OpenAssemble`
+- `version`: semantic version, for PoC use `1.0.0`
+- `metadata.title`: manual title
+- `parts`: list of parts
+- `steps`: list of ordered steps
 
-## Core Concepts
+## Part (required fields)
 
-### Part
-
-Represents one physical component.
-
-Required fields:
-- `id` (unique)
+- `id`
 - `name`
+- `mesh.uri`
 
-Recommended fields:
-- `mesh.uri`: Relative or absolute path to mesh (for example `meshes/base.stl`).
-- `material`, `quantity`, `mass_g`, `color`.
-- `source`: Printing or procurement info.
+Optional:
+- `quantity` (default `1`)
+- `mesh.format` (default `stl`)
 
-### Assembly Step
+## Step (required fields)
 
-Ordered instruction unit.
-
-Required fields:
-- `id` (unique)
-- `sequence` (integer)
+- `id`
+- `sequence`
 - `title`
-- `actions` (one or more)
+- `actions`
 
-Optional fields:
+Optional:
 - `description`
 - `partsUsed`
-- `toolsRequired`
-- `estimatedTimeSec`
-- `safety`
-- `qualityChecks`
 
-### Action
+## Action (required fields)
 
-Machine-action atom that can be translated to robot programs and human text.
-
-Required:
-- `type` (for example: `pick`, `place`, `align`, `fasten`, `adhere`, `inspect`, `wait`)
+- `type`: one of `pick`, `place`, `align`, `fasten`, `inspect`
 
 Optional:
 - `targetPartId`
 - `targetFrame`
-- `pose`: Position and orientation
-- `forceN`
-- `torqueNm`
-- `durationSec`
-- `parameters`: Type-specific free-form key/value object
+- `mating.position`: `[x, y, z]`
+- `mating.orientationRPY`: `[roll, pitch, yaw]` in degrees
+- `boltPositions`: list of bolt coordinates `[[x, y, z], ...]`
+- `boltOrientationsRPY`: list of bolt orientations `[[roll, pitch, yaw], ...]`
 
-## Coordinate Frames
+Rule:
+- If `type` is `fasten`, `boltPositions` and `boltOrientationsRPY` are required.
 
-The `frames` block defines named coordinate systems.
-
-Recommended:
-- `world` frame as root.
-- Per-jig/per-fixture frames.
-- `transform` values as `[x, y, z, roll, pitch, yaw]` in base units and degrees.
-
-## Validation Artifacts
+## Validation
 
 - JSON Schema: `spec/schema/openassemble-1.0.schema.json`
-- XML XSD: `spec/schema/openassemble-1.0.xsd`
 
-## File Extensions
+## Extension
 
-Recommended:
-- JSON: `.openassemble.json`
-- XML: `.openassemble.xml`
+- `.openassemble.json`
 
-## Minimal JSON Example
+## Minimal Example
 
 ```json
 {
   "standard": "OpenAssemble",
   "version": "1.0.0",
-  "units": "mm",
-  "metadata": {
-    "title": "Demo Assembly"
-  },
+  "metadata": { "title": "Demo Assembly" },
   "parts": [
     {
       "id": "base",
@@ -109,10 +82,9 @@ Recommended:
       "title": "Place base",
       "actions": [
         { "type": "pick", "targetPartId": "base" },
-        { "type": "place", "targetPartId": "base", "targetFrame": "world" }
+        { "type": "place", "targetPartId": "base", "targetFrame": "fixture_1" }
       ]
     }
   ]
 }
 ```
-

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openassemble.dev/schema/openassemble-1.0.schema.json",
-  "title": "OpenAssemble v1.0.0",
+  "title": "OpenAssemble PoC v1.0.0",
   "type": "object",
-  "required": ["standard", "version", "parts", "steps"],
+  "required": ["standard", "version", "metadata", "parts", "steps"],
   "properties": {
     "standard": {
       "const": "OpenAssemble"
@@ -12,54 +12,25 @@
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
-    "units": {
-      "type": "string",
-      "default": "mm"
-    },
     "metadata": {
       "type": "object",
+      "required": ["title"],
       "properties": {
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "author": { "type": "string" },
-        "organization": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" }
       },
-      "additionalProperties": true
-    },
-    "frames": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["id"],
-        "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "parent": { "type": "string" },
-          "transform": {
-            "type": "array",
-            "items": { "type": "number" },
-            "minItems": 6,
-            "maxItems": 6
-          }
-        },
-        "additionalProperties": false
-      }
+      "additionalProperties": false
     },
     "parts": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": ["id", "name", "mesh"],
         "properties": {
           "id": { "type": "string", "minLength": 1 },
           "name": { "type": "string", "minLength": 1 },
-          "description": { "type": "string" },
           "quantity": { "type": "integer", "minimum": 1, "default": 1 },
-          "material": { "type": "string" },
-          "color": { "type": "string" },
-          "mass_g": { "type": "number", "minimum": 0 },
           "mesh": {
             "type": "object",
             "required": ["uri"],
@@ -67,41 +38,12 @@
               "uri": { "type": "string", "minLength": 1 },
               "format": {
                 "type": "string",
-                "enum": ["stl", "obj", "3mf", "step", "iges", "dae", "unknown"],
+                "enum": ["stl", "obj", "3mf"],
                 "default": "stl"
-              },
-              "scale": {
-                "type": "array",
-                "items": { "type": "number" },
-                "minItems": 3,
-                "maxItems": 3
               }
             },
             "additionalProperties": false
-          },
-          "source": {
-            "type": "object",
-            "properties": {
-              "type": { "type": "string", "enum": ["printed", "purchased", "machined", "other"] },
-              "vendor": { "type": "string" },
-              "sku": { "type": "string" },
-              "notes": { "type": "string" }
-            },
-            "additionalProperties": false
           }
-        },
-        "additionalProperties": false
-      }
-    },
-    "tools": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["id", "name"],
-        "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "description": { "type": "string" }
         },
         "additionalProperties": false
       }
@@ -121,19 +63,6 @@
             "type": "array",
             "items": { "type": "string" }
           },
-          "toolsRequired": {
-            "type": "array",
-            "items": { "type": "string" }
-          },
-          "estimatedTimeSec": { "type": "integer", "minimum": 0 },
-          "safety": {
-            "type": "array",
-            "items": { "type": "string" }
-          },
-          "qualityChecks": {
-            "type": "array",
-            "items": { "type": "string" }
-          },
           "actions": {
             "type": "array",
             "minItems": 1,
@@ -143,12 +72,13 @@
               "properties": {
                 "type": {
                   "type": "string",
-                  "enum": ["pick", "place", "align", "fasten", "adhere", "inspect", "wait", "custom"]
+                  "enum": ["pick", "place", "align", "fasten", "inspect"]
                 },
                 "targetPartId": { "type": "string" },
                 "targetFrame": { "type": "string" },
-                "pose": {
+                "mating": {
                   "type": "object",
+                  "required": ["position", "orientationRPY"],
                   "properties": {
                     "position": {
                       "type": "array",
@@ -165,12 +95,40 @@
                   },
                   "additionalProperties": false
                 },
-                "forceN": { "type": "number", "minimum": 0 },
-                "torqueNm": { "type": "number", "minimum": 0 },
-                "durationSec": { "type": "number", "minimum": 0 },
-                "parameters": { "type": "object" }
+                "boltPositions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "boltOrientationsRPY": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "type": { "const": "fasten" }
+                    }
+                  },
+                  "then": {
+                    "required": ["boltPositions", "boltOrientationsRPY"]
+                  }
+                }
+              ]
             }
           }
         },
@@ -180,4 +138,3 @@
   },
   "additionalProperties": false
 }
-
